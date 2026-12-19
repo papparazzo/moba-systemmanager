@@ -101,7 +101,7 @@ FrmBase::FrmBase(EndpointPtr mhp): systemState{SystemState::INITIALIZING}, msgEn
    // m_Button_Emergency.set_sensitive(false);
     initAboutDialog();
 
-    registry.registerHandler<MessagingSendNotification>(std::bind(&FrmBase::handlesendNotification, this, std::placeholders::_1));
+    registry.registerHandler<MessagingSendNotification>(std::bind(&FrmBase::handleSendNotification, this, std::placeholders::_1));
     registry.registerHandler<MessagingSetNotificationList>(std::bind(&FrmBase::handleSetNotificationList, this, std::placeholders::_1));
     registry.registerHandler<ClientError>(std::bind(&FrmBase::handleError, this, std::placeholders::_1));
     registry.registerHandler<SystemHardwareStateChanged>(std::bind(&FrmBase::handleHardwareState, this, std::placeholders::_1));
