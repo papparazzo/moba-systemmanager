@@ -120,49 +120,51 @@ void Clock::on_draw(const Cairo::RefPtr<Cairo::Context>& cr, const int width, co
     const double minutes = m_minutes * M_PI / 30;
     const double hours = m_hours * M_PI / 6;
 
+    // draw the hours hand
     cr->save();
+    cr->rotate(hours + minutes / 12.0);
+    cr->scale(0.441 * m_factor / 47, 0.441 * m_factor / 47);
+    cr->move_to(-2.2, 8);
+    cr->line_to(-2.2, -25);
+    cr->line_to(0, -28);
+    cr->line_to(2.2, -25);
+    cr->line_to(2.2, 8);
+    cr->close_path();
+    cr->fill();
+    cr->restore();
 
     // draw the minutes hand
-    cr->set_line_width(0.03 * m_factor);
-    cr->move_to(
-        -sin(minutes) * (radius * 0.14),
-        cos(minutes) * (radius * 0.14)
-    );
-    cr->line_to(
-        sin(minutes) * (radius * 0.8),
-        -cos(minutes) * (radius * 0.8)
-    );
-    cr->stroke();
-
-    // draw the hours hand
-    cr->set_line_width(0.039 * m_factor);
-    cr->move_to(
-        -sin(hours + minutes / 12.0) * (radius * 0.12),
-        cos(hours + minutes / 12.0) * (radius * 0.12)
-    );
-    cr->line_to(
-        sin(hours + minutes / 12.0) * (m_radius * 0.5),
-        -cos(hours + minutes / 12.0) * (m_radius * 0.5)
-    );
-    cr->stroke();
+    cr->save();
+    cr->rotate(minutes);
+    cr->scale(0.441 * m_factor / 47, 0.441 * m_factor / 47);
+    cr->move_to(-1.5, 12);
+    cr->line_to(-1.5, -40);
+    cr->line_to(0, -42);
+    cr->line_to(1.5, -40);
+    cr->line_to(1.5, 12);
+    cr->close_path();
+    cr->fill();
     cr->restore();
 
     // draw the seconds hand
     if(m_run) {
-        cr->set_source_rgba(1.0, 0.0, 0.0, 0.8); // red
+        cr->set_source_rgba(1.0, 0.0, 0.0, 1.0); // red
     } else {
         cr->set_source_rgba(0.5, 0.5, 0.5, 0.8);
     }
 
-    cr->move_to(
-        -sin(seconds) * (radius * 0.14),
-        cos(seconds) * (radius * 0.14)
-    );
-    cr->line_to(
-        sin(seconds) * (radius * 0.9),
-        -cos(seconds) * (radius * 0.9)
-    );
-    cr->stroke();
+    cr->save();
+    cr->rotate(seconds);
+    cr->scale(0.441 * m_factor / 47, 0.441 * m_factor / 47);
+    cr->rectangle(-50, -50, 100, 100);
+    cr->arc(0, -27, 2.5, 0, 2 * M_PI);
+    cr->set_fill_rule(Cairo::Context::FillRule::EVEN_ODD);
+    cr->clip();
+    cr->rectangle(-1, -45, 2, 60);
+    cr->fill();
+    cr->arc(0, -27, 5.5, 0, 2 * M_PI);
+    cr->fill();
+    cr->restore();
 }
 
 bool Clock::on_timeout() {
@@ -170,9 +172,11 @@ bool Clock::on_timeout() {
         return true;
     }
 
-    m_seconds = (m_seconds + m_multiplier) % 60;
-
     m_ticks = (++m_ticks % 8);
+
+    if (m_ticks % 4 == 0) {
+        m_seconds = ++m_seconds % 60;
+    }
 
     switch(m_ticks) {
         case 0:
@@ -202,7 +206,7 @@ bool Clock::on_timeout() {
 
         case 6:
             if(m_multiplier != 1 && m_multiplier != 3) {
-                m_minutes++;
+                ++m_minutes;
             } else {
                 queue_draw();
                 return true;
@@ -211,7 +215,7 @@ bool Clock::on_timeout() {
 
         case 7:
             if(m_multiplier == 3 || m_multiplier == 4) {
-                m_minutes++;
+                ++m_minutes;
             } else {
                 queue_draw();
                 return true;
@@ -233,7 +237,7 @@ bool Clock::on_timeout() {
         }
     }
 
-    Time t{m_hours, m_minutes};
+    const Time t{m_hours, m_minutes};
 
     if((t >= m_nightlight_on_at || t <= m_nightlight_off_at) && !m_nightlight_active) {
         setNightLight(true);
