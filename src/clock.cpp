@@ -20,6 +20,7 @@
 
 #include <cmath>
 #include <cairomm/context.h>
+#include <glibmm/datetime.h>
 #include <glibmm/main.h>
 #include <giomm/settings.h>
 
@@ -174,9 +175,7 @@ bool Clock::on_timeout() {
 
     m_ticks = (++m_ticks % 8);
 
-    if (m_ticks % 4 == 0) {
-        m_seconds = ++m_seconds % 60;
-    }
+    m_seconds = Glib::DateTime::create_now_local().get_second();
 
     switch(m_ticks) {
         case 0:
